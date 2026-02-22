@@ -12,8 +12,6 @@ This script:
   3. Computes key physical quantities (merger time, peak strain, ringdown freq)
   4. Generates publication-quality analysis plots
 
-Author: Maya Baireddy
-Date: 2026-02-21
 """
 
 import os
@@ -310,16 +308,16 @@ def analyze(output_dir, ell=2, emm=2, radius=100.0, f0=0.005):
     results : dict
         Dictionary containing all computed quantities and arrays.
     """
-    print(f"╔══════════════════════════════════════════════════════════════╗")
-    print(f"║  Gravitational Wave Analysis Pipeline                      ║")
-    print(f"║  Mode: (l, m) = ({ell}, {emm})  |  Radius: {radius:.1f} M           ║")
-    print(f"╚══════════════════════════════════════════════════════════════╝")
+    print("=" * 62)
+    print("  Gravitational Wave Analysis Pipeline")
+    print(f"  Mode: (l, m) = ({ell}, {emm})  |  Radius: {radius:.1f} M")
+    print("=" * 62)
     print()
 
     # Step 1: Load Psi4 data
     print("[1/5] Loading Psi4 multipole data...")
     time, psi4 = load_psi4(output_dir, ell=ell, emm=emm, radius=radius)
-    print(f"       Loaded {len(time)} data points, t ∈ [{time[0]:.1f}, {time[-1]:.1f}] M")
+    print(f"       Loaded {len(time)} data points, t in [{time[0]:.1f}, {time[-1]:.1f}] M")
 
     # Step 2: Retarded time correction
     print("[2/5] Applying retarded time correction...")
@@ -345,9 +343,9 @@ def analyze(output_dir, ell=2, emm=2, radius=100.0, f0=0.005):
     print(f"       Merger time:       t_merger = {t_merger:.1f} M")
     print(f"       Ringdown freq:     f_ring   = {f_ring:.6f} / M")
     if not np.isnan(f_ring):
-        # For Schwarzschild: f_ring ≈ 1/(2*pi) * c^3/(G*M_f) * 0.5899
+        # For Schwarzschild: f_ring ~ 1/(2*pi) * c^3/(G*M_f) * 0.5899
         M_f_estimate = 0.5899 / (2 * np.pi * f_ring)
-        print(f"       Final BH mass est: M_f      ≈ {M_f_estimate:.4f} M")
+        print(f"       Final BH mass est: M_f      ~ {M_f_estimate:.4f} M")
     print(f"       Radiated energy:   E_rad    = {E_rad:.6f} M")
     print(f"       Radiated fraction:            {E_rad*100:.2f}% of total mass")
 
@@ -370,7 +368,7 @@ def analyze(output_dir, ell=2, emm=2, radius=100.0, f0=0.005):
     }
 
     print()
-    print("✓ Analysis complete.")
+    print("[OK] Analysis complete.")
     return results
 
 

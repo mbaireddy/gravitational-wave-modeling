@@ -1,8 +1,12 @@
-# Gravitational Wave Modeling — Binary Black Hole Merger
+# Gravitational Wave Modeling - Binary Black Hole Merger
 
-> **Numerical relativity simulation and analysis of gravitational waves from a binary black hole merger using the Einstein Toolkit.**
+> **Numerical relativity simulation and analysis of gravitational waves from a binary black hole merger using the Einstein Toolkit and MAYAWAVES.**
 
-This repository contains a complete pipeline for simulating, analyzing, and visualizing gravitational waves from an equal-mass, non-spinning binary black hole (BBH) system. It demonstrates independent computational research spanning numerical modeling, statistical analysis, time-series processing, data visualization, and large-dataset handling.
+This repository contains a complete pipeline for simulating, analyzing, and visualizing gravitational waves from binary black hole (BBH) systems. It demonstrates independent computational research spanning numerical modeling, statistical analysis, time-series processing, data visualization, and large-dataset handling.
+
+> **Note:** The Einstein Toolkit simulation was not able to fully run to produce meaningful output data due to computational resource constraints. As a result, the research project shifted to analyze existing gravitational wave data from the **University of Texas Gravitational Wave Catalog** using the [MAYAWAVES](https://github.com/MayaWaves/mayawaves) library. The catalog data and analysis scripts are located in the `mayawaves_analysis/` directory. The original simulation parameter file and analysis pipeline are retained to document the numerical modeling methodology.
+>
+> **Catalog data source:** [Google Drive](https://drive.google.com/drive/folders/1ZPKfwdJfNvBMujPIWQ1twYVBEYvQEm5b)
 
 ---
 
@@ -15,6 +19,12 @@ This repository contains a complete pipeline for simulating, analyzing, and visu
 | `visualize_gw.py` | Generates 7 publication-quality visualization plots |
 | `statistical_analysis.py` | Convergence testing, PSD, autocorrelation, and uncertainty quantification |
 | `requirements.txt` | Python dependencies |
+| **`mayawaves_analysis/`** | **Analysis scripts using University of Texas GW catalog data** |
+| `mayawaves_analysis/strainAndTrajectory.py` | Strain waveforms + BH orbital trajectories for multiple mass ratios |
+| `mayawaves_analysis/ampVsTime.py` | Amplitude vs. time analysis across mass ratios |
+| `mayawaves_analysis/ampVsFreq.py` | Amplitude vs. frequency for all mass ratios |
+| `mayawaves_analysis/frequencyVsTime.py` | Dominant GW frequency chirp vs. time |
+| `mayawaves_analysis/powerFreqTime.py` | Power spectrogram (frequency vs. time vs. power in dB) |
 
 ---
 
@@ -265,6 +275,56 @@ python statistical_analysis.py /path/to/output --plot-dir plots/
 
 ---
 
+## MAYAWAVES Catalog Analysis (`mayawaves_analysis/`)
+
+After the Einstein Toolkit simulation could not be fully executed, the project pivoted to analyzing pre-computed numerical relativity waveforms from the **University of Texas Gravitational Wave Catalog**. These scripts use the [MAYAWAVES](https://github.com/MayaWaves/mayawaves) library to process HDF5 waveform data from the Georgia Tech catalog (GT series simulations).
+
+### Datasets Analyzed
+
+| Simulation | Mass Ratio (q) |
+|------------|----------------|
+| GT0370 | 1.15 |
+| GT0371 | 1.30 |
+| GT0372 | 1.45 |
+| GT0374 | 1.60 |
+| GT0376 | 1.90 |
+| GT0378 | 2.05 |
+| GT0379 | 2.20 |
+| GT0380 | 2.35 |
+
+### Scripts
+
+1. **`strainAndTrajectory.py`** - Comprehensive analysis for each mass ratio:
+   - Weyl scalar Psi4 extraction at r=75M
+   - Gravitational wave strain (h+, hx) with inspiral/ringdown markers
+   - Binary orbital trajectories (primary + secondary BH)
+   - Simulated waveform polarizations
+   - Amplitude vs. time with merger identification
+
+2. **`ampVsFreq.py`** - Amplitude vs. frequency comparison across all 8 mass ratios using spectrogram analysis
+
+3. **`frequencyVsTime.py`** - Dominant GW frequency evolution (chirp) vs. time for all mass ratios with time cutoffs
+
+4. **`powerFreqTime.py`** - Per-simulation power spectrograms (frequency vs. time vs. power in dB)
+
+5. **`ampVsTime.py`** - Amplitude over time analysis across datasets
+
+### Running the MAYAWAVES Scripts
+
+```bash
+# Install mayawaves
+pip install mayawaves
+
+# Update file paths in each script to point to your local HDF5 data
+# Then run:
+python mayawaves_analysis/strainAndTrajectory.py
+python mayawaves_analysis/ampVsFreq.py
+python mayawaves_analysis/frequencyVsTime.py
+python mayawaves_analysis/powerFreqTime.py
+```
+
+---
+
 ## Computational Research Coverage
 
 This project demonstrates proficiency in five key areas of independent computational research:
@@ -303,7 +363,9 @@ For an equal-mass non-spinning BBH merger starting at separation d = 10 M:
 - Ansorg et al., [TwoPunctures: A spectral initial data solver](https://arxiv.org/abs/gr-qc/0404056)
 - Baker et al., [Moving puncture approach to BBH simulations](https://arxiv.org/abs/gr-qc/0511103)
 - Campanelli et al., [Accurate evolutions of orbiting BBH systems](https://arxiv.org/abs/gr-qc/0511048)
-- Reisswig & Pollney, [Notes on the integration of Ψ₄](https://arxiv.org/abs/1006.1632)
+- Reisswig & Pollney, [Notes on the integration of Psi4](https://arxiv.org/abs/1006.1632)
+- Ferguson et al., [MAYAWAVES: A Python package for NR waveform analysis](https://github.com/MayaWaves/mayawaves)
+- [University of Texas Gravitational Wave Catalog](https://drive.google.com/drive/folders/1ZPKfwdJfNvBMujPIWQ1twYVBEYvQEm5b)
 
 ---
 
@@ -313,4 +375,4 @@ This project is provided for educational and research purposes. See the [Einstei
 
 ---
 
-*Author: Maya Baireddy | Created: February 2026*
+

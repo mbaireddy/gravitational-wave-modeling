@@ -12,8 +12,7 @@ Covers:
   - Statistical analysis (convergence order, residuals, confidence intervals)
   - Time-series analysis (autocorrelation, power spectral density, stationarity)
 
-Author: Maya Baireddy
-Date: 2026-02-21
+
 
 Usage:
     python statistical_analysis.py <output_dir> [--resolutions low med high]
@@ -420,7 +419,7 @@ def plot_convergence(conv_results, save_path=None):
     # Panel 1: Residuals
     ax = axes[0, 0]
     ax.plot(t, conv_results["residual_low_med"], color="#2563EB", lw=0.8,
-            label="Low − Med", alpha=0.9)
+            label="Low - Med", alpha=0.9)
     scaled = conv_results["residual_med_high"] * conv_results["expected_ratio"] ** conv_results["convergence_order_mean"]
     ax.plot(t, scaled, color="#DC2626", lw=0.8, ls="--",
             label=f"(Med − High) × {conv_results['expected_ratio']:.0f}^{conv_results['convergence_order_mean']:.1f}", alpha=0.9)
@@ -458,7 +457,7 @@ def plot_convergence(conv_results, save_path=None):
     # Panel 4: Summary statistics
     ax = axes[1, 1]; ax.axis("off")
     info = (
-        f"━━━ Convergence Summary ━━━\n\n"
+        f"--- Convergence Summary ---\n\n"
         f"  Grid ratio:     {conv_results['expected_ratio']:.1f}:1\n"
         f"  Order (mean):   {conv_results['convergence_order_mean']:.3f}\n"
         f"  Order (median): {conv_results['convergence_order_median']:.3f}\n"
@@ -487,7 +486,7 @@ def plot_timeseries_statistics(time, data, label="Psi4", save_path=None):
         "ytick.color": "#94A3B8", "savefig.facecolor": "#0F172A"})
 
     fig, axes = plt.subplots(2, 2, figsize=(16, 10))
-    fig.suptitle(f"Time-Series Statistical Analysis — {label}",
+    fig.suptitle(f"Time-Series Statistical Analysis - {label}",
                  fontsize=15, fontweight="bold", y=0.95)
 
     # PSD
@@ -546,9 +545,9 @@ def run_demo(plot_dir="plots"):
     """Run full analysis pipeline with synthetic data for demonstration."""
     os.makedirs(plot_dir, exist_ok=True)
 
-    print("╔══════════════════════════════════════════════════════════════╗")
-    print("║  Statistical & Convergence Analysis — Demo Mode            ║")
-    print("╚══════════════════════════════════════════════════════════════╝\n")
+    print("=" * 62)
+    print("  Statistical & Convergence Analysis - Demo Mode")
+    print("=" * 62 + "\n")
 
     # 1. Generate synthetic convergence data
     print("[1/4] Generating synthetic multi-resolution data...")
@@ -563,7 +562,7 @@ def run_demo(plot_dir="plots"):
     print("\n[2/4] Running convergence analysis...")
     conv = convergence_test(t_l, d_l, t_m, d_m, t_h, d_h)
     print(f"       Convergence order: {conv['convergence_order_mean']:.3f} "
-          f"± {conv['convergence_order_std']:.3f}")
+          f"+/- {conv['convergence_order_std']:.3f}")
     print(f"       95% CI: [{conv['convergence_order_95CI'][0]:.3f}, "
           f"{conv['convergence_order_95CI'][1]:.3f}]")
     print(f"       Expected: 4.0 (RK4 scheme)")
@@ -585,7 +584,7 @@ def run_demo(plot_dir="plots"):
                                save_path=os.path.join(plot_dir, "09_statistics.png"))
     plt.close()
 
-    print(f"\n✓ Demo analysis complete. Plots saved to: {plot_dir}/")
+    print(f"\n[OK] Demo analysis complete. Plots saved to: {plot_dir}/")
 
 
 # ---------------------------------------------------------------------------

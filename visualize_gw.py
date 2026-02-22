@@ -7,8 +7,6 @@ Generates publication-quality plots from Einstein Toolkit BBH simulation data.
 Produces: strain waveform, amplitude/phase, frequency chirp, spectrogram,
           raw Psi4, energy radiation, and multi-panel summary figure.
 
-Author: Maya Baireddy | Date: 2026-02-21
-
 Usage:
     python visualize_gw.py <sim_output_dir>
     python visualize_gw.py --from-npz gw_analysis_results.npz
@@ -49,7 +47,7 @@ def _merger_line(ax, tm):
 
 def plot_strain(t, hp, hx, tm, path):
     fig, (a1, a2) = plt.subplots(2, 1, figsize=(14, 8), sharex=True)
-    fig.suptitle("GW Strain — BBH Merger", fontsize=15, fontweight="bold")
+    fig.suptitle("GW Strain - BBH Merger", fontsize=15, fontweight="bold")
     a1.plot(t, hp, color=C["hp"], lw=0.7); a1.set_ylabel(r"$r h_+/M$")
     a2.plot(t, hx, color=C["hx"], lw=0.7); a2.set_ylabel(r"$r h_\times/M$")
     a2.set_xlabel("Retarded Time [M]")
@@ -145,7 +143,7 @@ def generate_all(results, out="plots"):
         plot_psi4(t, results["psi4"], tm, os.path.join(out, "05_psi4_raw.png"))
     plot_energy(t, hp, hx, results["radius"], tm, os.path.join(out, "06_energy.png"))
     plot_summary(results, os.path.join(out, "07_summary.png"))
-    print(f"\n✓ All plots saved to: {out}/")
+    print(f"\n[OK] All plots saved to: {out}/")
 
 def main():
     parser = argparse.ArgumentParser(description="Visualize GW data from Einstein Toolkit.")
