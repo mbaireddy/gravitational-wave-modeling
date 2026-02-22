@@ -1,0 +1,333 @@
+#==============================================================================
+# Binary Black Hole Merger Simulation
+# Einstein Toolkit Parameter File
+#
+# Description: Simulates the inspiral, merger, and ringdown of two
+#              equal-mass, non-spinning black holes using the BSSN
+#              formulation with moving puncture gauge conditions.
+#
+# Author: Maya Baireddy
+# Date: 2026-02-21
+#==============================================================================
+
+#------------------------------------------------------------------------------
+# Cactus Core Settings
+#------------------------------------------------------------------------------
+ActiveThorns = "
+  Time
+  MoL
+  Dissipation
+  CoordBase
+  InitBase
+  SymBase
+  CartGrid3D
+  CoordGauge
+  ADMBase
+  ADMCoupling
+  ADMMacros
+  StaticConformal
+  SpaceMask
+  Boundary
+  LocalReduce
+  AEILocalInterp
+  Carpet
+  CarpetInterp
+  CarpetIOASCII
+  CarpetIOBasic
+  CarpetIOHDF5
+  CarpetIOScalar
+  CarpetLib
+  CarpetReduce
+  CarpetRegrid2
+  CarpetSlab
+  IOUtil
+  Formaline
+  Vectors
+  HydroBase
+  TmunuBase
+  GenericFD
+  ML_BSSN
+  ML_BSSN_Helper
+  ML_ADMConstraints
+  NewRad
+  TwoPunctures
+  AHFinderDirect
+  PunctureTracker
+  SphericalSurface
+  QuasiLocalMeasures
+  WeylScal4
+  Multipole
+  Slab
+  Timers
+  TimerReport
+"
+
+#------------------------------------------------------------------------------
+# Grid Structure (Carpet Adaptive Mesh Refinement)
+#------------------------------------------------------------------------------
+# We use the Carpet driver for AMR with multiple refinement levels
+# centered on each puncture to resolve the strong-field region.
+
+Carpet::domain_from_coordbase    = "yes"
+CartGrid3D::type                 = "coordbase"
+CartGrid3D::domain               = "full"
+CartGrid3D::avoid_origin         = "no"
+
+# Computational domain: [-400, 400]^3 in geometric units (M)
+CoordBase::domainsize            = "minmax"
+CoordBase::xmin                  = -400.0
+CoordBase::ymin                  = -400.0
+CoordBase::zmin                  = -400.0
+CoordBase::xmax                  =  400.0
+CoordBase::ymax                  =  400.0
+CoordBase::zmax                  =  400.0
+
+# Base grid resolution: dx = 8.0 M
+CoordBase::dx                    = 8.0
+CoordBase::dy                    = 8.0
+CoordBase::dz                    = 8.0
+
+# Boundary points (ghost zones + boundary width)
+CoordBase::boundary_size_x_lower = 3
+CoordBase::boundary_size_y_lower = 3
+CoordBase::boundary_size_z_lower = 3
+CoordBase::boundary_size_x_upper = 3
+CoordBase::boundary_size_y_upper = 3
+CoordBase::boundary_size_z_upper = 3
+
+# Adaptive Mesh Refinement levels
+# 7 refinement levels: finest resolution dx = 8.0/2^6 = 0.125 M
+Carpet::max_refinement_levels    = 7
+Carpet::prolongation_order_space = 5
+Carpet::prolongation_order_time  = 2
+Carpet::use_buffer_zones         = "yes"
+Carpet::num_integrator_substeps  = 4
+
+CarpetRegrid2::num_centres       = 2
+CarpetRegrid2::num_levels_1      = 7
+CarpetRegrid2::num_levels_2      = 7
+CarpetRegrid2::regrid_every      = 64
+
+# Refinement boxes centered on puncture 1 (radii in M)
+CarpetRegrid2::position_x_1      = 0.0
+CarpetRegrid2::radius_1[1]       = 200.0
+CarpetRegrid2::radius_1[2]       = 100.0
+CarpetRegrid2::radius_1[3]       = 50.0
+CarpetRegrid2::radius_1[4]       = 25.0
+CarpetRegrid2::radius_1[5]       = 12.0
+CarpetRegrid2::radius_1[6]       = 6.0
+
+# Refinement boxes centered on puncture 2 (radii in M)
+CarpetRegrid2::position_x_2      = 0.0
+CarpetRegrid2::radius_2[1]       = 200.0
+CarpetRegrid2::radius_2[2]       = 100.0
+CarpetRegrid2::radius_2[3]       = 50.0
+CarpetRegrid2::radius_2[4]       = 25.0
+CarpetRegrid2::radius_2[5]       = 12.0
+CarpetRegrid2::radius_2[6]       = 6.0
+
+#------------------------------------------------------------------------------
+# Initial Data: TwoPunctures
+#------------------------------------------------------------------------------
+# Equal-mass, non-spinning binary at initial separation d = 10 M.
+# The momenta are chosen for a quasi-circular orbit.
+
+ADMBase::initial_data           = "twopunctures"
+ADMBase::initial_lapse          = "twopunctures-averaged"
+ADMBase::initial_shift          = "zero"
+ADMBase::initial_dtlapse        = "zero"
+ADMBase::initial_dtshift        = "zero"
+
+TwoPunctures::par_b              = 5.0       # Half-separation (d/2 = 5M)
+TwoPunctures::par_m_plus         = 0.4824    # Bare mass of BH 1
+TwoPunctures::par_m_minus        = 0.4824    # Bare mass of BH 2
+
+# Momenta for quasi-circular orbit (Bowen-York extrinsic curvature)
+TwoPunctures::par_P_plus[0]      = 0.0
+TwoPunctures::par_P_plus[1]      = 0.0933    # Tangential momentum BH 1
+TwoPunctures::par_P_plus[2]      = 0.0
+
+TwoPunctures::par_P_minus[0]     = 0.0
+TwoPunctures::par_P_minus[1]     = -0.0933   # Tangential momentum BH 2
+TwoPunctures::par_P_minus[2]     = 0.0
+
+# Spin parameters (non-spinning)
+TwoPunctures::par_S_plus[0]      = 0.0
+TwoPunctures::par_S_plus[1]      = 0.0
+TwoPunctures::par_S_plus[2]      = 0.0
+TwoPunctures::par_S_minus[0]     = 0.0
+TwoPunctures::par_S_minus[1]     = 0.0
+TwoPunctures::par_S_minus[2]     = 0.0
+
+# Solver settings
+TwoPunctures::npoints_A          = 24
+TwoPunctures::npoints_B          = 24
+TwoPunctures::npoints_phi        = 12
+TwoPunctures::Newton_tol         = 1.0e-10
+TwoPunctures::grid_setup_method  = "evaluation"
+
+# Give some initial lapse profile to avoid gauge shock
+TwoPunctures::initial_lapse_psi_exponent = -2
+
+#------------------------------------------------------------------------------
+# Evolution: ML_BSSN (McLachlan)
+#------------------------------------------------------------------------------
+# BSSN formulation with moving puncture gauge conditions.
+
+ADMBase::evolution_method        = "ML_BSSN"
+ADMBase::lapse_evolution_method  = "ML_BSSN"
+ADMBase::shift_evolution_method  = "ML_BSSN"
+ADMBase::dtlapse_evolution_method = "ML_BSSN"
+ADMBase::dtshift_evolution_method = "ML_BSSN"
+
+# Gauge conditions: 1+log slicing and Gamma-driver shift
+ML_BSSN::harmonicN           = 1       # 1+log lapse
+ML_BSSN::harmonicF           = 2.0     # f(alpha) = 2/alpha
+ML_BSSN::shiftGammaCoeff     = 0.75    # Gamma-driver coefficient
+ML_BSSN::betaDriver          = 1.0
+ML_BSSN::advectLapse         = 1
+ML_BSSN::advectShift         = 1
+
+# Kreiss-Oliger dissipation for stability
+Dissipation::order            = 5
+Dissipation::vars             = "
+  ML_BSSN::ML_log_confac
+  ML_BSSN::ML_metric
+  ML_BSSN::ML_trace_curv
+  ML_BSSN::ML_curv
+  ML_BSSN::ML_Gamma
+  ML_BSSN::ML_lapse
+  ML_BSSN::ML_shift
+  ML_BSSN::ML_dtlapse
+  ML_BSSN::ML_dtshift
+"
+Dissipation::epsdis           = 0.1
+
+#------------------------------------------------------------------------------
+# Time Integration: Method of Lines (MoL)
+#------------------------------------------------------------------------------
+MoL::ODE_Method                  = "RK4"
+MoL::MoL_Intermediate_Steps      = 4
+MoL::MoL_Num_Scratch_Levels       = 1
+
+Time::dtfac                      = 0.25    # Courant factor: dt = 0.25 * dx
+
+# Total evolution time ~1500 M (covers inspiral + merger + ringdown)
+Cactus::terminate                = "time"
+Cactus::cctk_final_time          = 1500.0
+
+#------------------------------------------------------------------------------
+# Apparent Horizon Finder
+#------------------------------------------------------------------------------
+# Track apparent horizons to monitor the black holes
+
+AHFinderDirect::N_horizons       = 3   # Two individual + one common horizon
+AHFinderDirect::find_every       = 64
+
+# Horizon 1 (around puncture 1)
+AHFinderDirect::initial_guess__coord_sphere__x_center[1] =  5.0
+AHFinderDirect::initial_guess__coord_sphere__radius[1]   =  0.5
+AHFinderDirect::which_surface_to_store_info[1]           =  0
+
+# Horizon 2 (around puncture 2)
+AHFinderDirect::initial_guess__coord_sphere__x_center[2] = -5.0
+AHFinderDirect::initial_guess__coord_sphere__radius[2]   =  0.5
+AHFinderDirect::which_surface_to_store_info[2]           =  1
+
+# Common horizon (post-merger)
+AHFinderDirect::initial_guess__coord_sphere__x_center[3] =  0.0
+AHFinderDirect::initial_guess__coord_sphere__radius[3]   =  1.0
+AHFinderDirect::which_surface_to_store_info[3]           =  2
+AHFinderDirect::find_after_individual_time[3]            =  50.0
+
+# Puncture tracker to follow puncture motion
+PunctureTracker::track                      [0] = "yes"
+PunctureTracker::initial_x                  [0] =  5.0
+PunctureTracker::which_surface_to_store_info[0] =  0
+
+PunctureTracker::track                      [1] = "yes"
+PunctureTracker::initial_x                  [1] = -5.0
+PunctureTracker::which_surface_to_store_info[1] =  1
+
+# Spherical surfaces for quasi-local measurements
+SphericalSurface::nsurfaces      = 3
+SphericalSurface::maxntheta      = 39
+SphericalSurface::maxnphi        = 76
+
+#------------------------------------------------------------------------------
+# Gravitational Wave Extraction: WeylScal4 + Multipole
+#------------------------------------------------------------------------------
+# Extract Psi4 (Weyl scalar) at multiple extraction radii,
+# decomposed into spin-weighted spherical harmonics.
+
+WeylScal4::offset                = 1e-12
+WeylScal4::fd_order              = "4th"
+WeylScal4::verbose               = 0
+
+# Multipole decomposition for gravitational wave extraction
+Multipole::nradii                = 5
+Multipole::radius[0]             = 30.0
+Multipole::radius[1]             = 50.0
+Multipole::radius[2]             = 75.0
+Multipole::radius[3]             = 100.0
+Multipole::radius[4]             = 150.0
+Multipole::variables             = "WeylScal4::Psi4r{sw=-2} WeylScal4::Psi4i{sw=-2}"
+Multipole::l_max                 = 4
+Multipole::out_every             = 64
+Multipole::interpolator_pars     = "order=4"
+
+#------------------------------------------------------------------------------
+# Output Settings
+#------------------------------------------------------------------------------
+IO::out_dir                      = "$parfile"
+
+# Screen output every 128 iterations
+IOBasic::outInfo_every           = 128
+IOBasic::outInfo_vars            = "
+  Carpet::physical_time_per_hour
+  ML_ADMConstraints::ML_Ham
+"
+
+# 1D ASCII output for diagnostics
+IOASCII::out1D_every             = 512
+IOASCII::out1D_vars              = "
+  ADMBase::gxx
+  ADMBase::kxx
+  ADMBase::alp
+  ADMBase::betax
+  ML_ADMConstraints::ML_Ham
+  ML_ADMConstraints::ML_mom
+  WeylScal4::Psi4r
+  WeylScal4::Psi4i
+"
+
+# 2D HDF5 output for visualization
+CarpetIOHDF5::out2D_every        = 512
+CarpetIOHDF5::out2D_vars         = "
+  ADMBase::alp
+  ML_BSSN::ML_log_confac
+  WeylScal4::Psi4r
+"
+
+# Scalar output (norms and reductions)
+IOScalar::outScalar_every        = 64
+IOScalar::outScalar_vars         = "
+  ML_ADMConstraints::ML_Ham
+  ML_ADMConstraints::ML_mom
+"
+IOScalar::outScalar_reductions   = "minimum maximum norm2"
+
+# Checkpoint/recovery for long simulations
+CarpetIOHDF5::checkpoint         = "yes"
+IO::checkpoint_every             = 8192
+IO::checkpoint_keep              = 2
+IO::checkpoint_on_terminate      = "yes"
+IO::checkpoint_dir               = "../checkpoints"
+IO::recover                      = "autoprobe"
+IO::recover_dir                  = "../checkpoints"
+
+# Timer report at end
+TimerReport::out_every           = 0
+TimerReport::out_at              = Cactus::cctk_final_time
+TimerReport::output_all_timers   = "no"
+TimerReport::n_top_timers        = 20
