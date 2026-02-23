@@ -369,6 +369,12 @@ For an equal-mass non-spinning BBH merger starting at separation d = 10 M:
 
 ---
 
+## AI Disclosure (ISEF 2026 Compliance)
+
+This project used AI coding assistants as development tools. AI assisted with code scaffolding, syntax, and documentation formatting. All scientific content, methodology design, and data interpretation are the student's original work. The MAYAWAVES analysis scripts were developed independently without AI assistance. See [`AI_USAGE.md`](AI_USAGE.md) for full details.
+
+---
+
 ## License
 
 This project is provided for educational and research purposes. See the [Einstein Toolkit license](https://einsteintoolkit.org/license.html) for toolkit-specific terms.
